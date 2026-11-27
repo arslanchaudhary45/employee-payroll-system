@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Payroll report — {{ month }}</h2>
+  <form method="get" action="{{ url_for('payroll_report') }}">
+    <div class="form-row">
+      <div class="field"><label for="month">Month</label><input type="month" id="month" name="month" value="{{ month }}"></div>
+    </div>
+    <button class="btn" type="submit">View report</button>
+  </form>
+</div>
+<div class="card">
+  {% if rows %}
+  <table>
+    <thead><tr><th>Employee</th><th>Present</th><th>Absent</th><th class="num">Base</th><th class="num">Bonus</th><th class="num">Deduction</th><th class="num">Net pay</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td>{{ r.employee.name }} ({{ r.employee.role }})</td><td>{{ r.present }}</td><td>{{ r.absent }}</td><td class="num">{{ '%.2f'|format(r.base) }}</td><td class="num">{{ '%.2f'|format(r.bonus) }}</td><td class="num">{{ '%.2f'|format(r.deduction) }}</td><td class="num"><strong>{{ '%.2f'|format(r.net) }}</strong></td></tr>
+      {% endfor %}
+      <tr><td colspan="6"><strong>Total net</strong></td><td class="num"><strong>{{ '%.2f'|format(total) }}</strong></td></tr>
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">No attendance recorded for {{ month }} yet.</p>
+  {% endif %}
+  <a class="btn secondary" href="{{ url_for('index') }}">Back</a>
+</div>
+{% endblock %}
